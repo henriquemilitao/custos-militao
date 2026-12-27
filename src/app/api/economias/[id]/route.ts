@@ -1,4 +1,5 @@
 import { editEconomiaSchema } from "@/dtos/economia.schema";
+import { barrar } from "@/lib/acesso";
 import { notFound } from "@/lib/http";
 import { deleteEconomiaService, editEconomiaService } from "@/services/economia/economia.service";
 import { NextRequest, NextResponse } from "next/server";
@@ -17,6 +18,9 @@ function zodErrorToMessage(err: ZodError) {
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string}>} ) {
   try {
     const economiaId = (await context.params).id
+
+    const erro = await barrar(req, { economia: economiaId })
+    if (erro) return erro
 
     // 2) parse/validação do body com Zod
     const body = await req.json();
@@ -45,7 +49,10 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string}>}) {
   const economiaId = (await context.params).id
-  
+
+  const erro = await barrar(req, { economia: economiaId })
+  if (erro) return erro
+
   const economia = await deleteEconomiaService(economiaId)
 
   if (!economia) {

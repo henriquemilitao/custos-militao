@@ -13,6 +13,10 @@ export function notFound(message = "Recurso não encontrado") {
   return NextResponse.json({ error: message }, { status: 404 });
 }
 
+export function unauthorized(message = "Faça login para continuar") {
+  return NextResponse.json({ error: message }, { status: 401 });
+}
+
 export function badRequest(message = "Requisição inválida") {
   return NextResponse.json({ error: message }, { status: 400 });
 }

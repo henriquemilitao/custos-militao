@@ -7,7 +7,13 @@ export type CicloResponse = {
   dataFim: string;
 };
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+// O id da conta entra só na chave do cache: assim, trocar de conta não mostra os dados da anterior.
+const fetcher = async ([url]: [url: string, userId: string]) => {
+  const res = await fetch(url);
+  if (res.status === 401) window.location.href = "/authentication";
+  if (!res.ok) throw new Error("Não foi possível carregar o mês");
+  return res.json();
+};
 
 export function useCicloAtual(
   userId: string,
@@ -18,9 +24,7 @@ export function useCicloAtual(
 
   const { data, error, isLoading, mutate } = useSWR<CicloResponse>(
     shouldFetch
-      ? `/api/ciclos/atual?userId=${userId}${
-          dataInicio && dataFim ? `&dataInicio=${dataInicio}&dataFim=${dataFim}` : ""
-        }`
+      ? [`/api/ciclos/atual${dataInicio && dataFim ? `?dataInicio=${dataInicio}&dataFim=${dataFim}` : ""}`, userId]
       : null,
     fetcher,
     { keepPreviousData: true }

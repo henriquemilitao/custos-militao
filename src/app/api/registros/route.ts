@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError} from "zod";
+import { barrar } from "@/lib/acesso";
 import { createRegistroGastoSchema } from "@/dtos/registroGasto.schema";
 import { createRegistroGastoService } from "@/services/registroGasto/registroGasto.service";
 
@@ -7,6 +8,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const parsed = createRegistroGastoSchema.parse(body);
+
+    const erro = await barrar(req, { semana: parsed.semanaId, gasto: parsed.gastoId });
+    if (erro) return erro;
 
     const valorCents = Math.round(parsed.valorCents ?? 0);
 

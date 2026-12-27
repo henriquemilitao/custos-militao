@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { barrar } from "@/lib/acesso";
 import { editRegistroGastoSchema } from "@/dtos/registroGasto.schema";
 import { deleteRegistroGastoService, editRegistroGastoService } from "@/services/registroGasto/registroGasto.service";
 import { notFound } from "@/lib/http";
@@ -10,9 +11,12 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 
     const body = await req.json();
     const parsed = editRegistroGastoSchema.parse(body);
+
+    const erro = await barrar(req, { registro: registroId, semana: parsed.semanaId, gasto: parsed.gastoId });
+    if (erro) return erro;
+
     const valorCents = Math.round(parsed.valorCents ?? 0);
 
-    // console.log({bbbbbbbb: parsed.gastoId})
     const result = await editRegistroGastoService(registroId, {
       ...parsed,
       valorCents,
@@ -36,6 +40,9 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string}>}) {
   const registroId = (await context.params).id
+
+  const erro = await barrar(req, { registro: registroId });
+  if (erro) return erro;
 
   const registro = await deleteRegistroGastoService(registroId)
 

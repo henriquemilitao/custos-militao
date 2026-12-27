@@ -1,6 +1,7 @@
 // app/api/economias/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError, ZodIssue } from "zod";
+import { barrar } from "@/lib/acesso";
 import { createGastoSchema } from "@/dtos/gasto.schema";
 import { createGastoService } from "@/services/gasto/gasto.service";
 
@@ -17,6 +18,10 @@ export async function POST(req: NextRequest) {
     try {
     const body = await req.json();
     const parsed = createGastoSchema.parse(body);
+
+    const erro = await barrar(req, { ciclo: parsed.cicloId });
+    if (erro) return erro;
+
     const valorCents = Math.round(parsed.valorCents ?? 0);
 
     const gasto = await createGastoService({
