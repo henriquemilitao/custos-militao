@@ -1,3 +1,4 @@
+import { barrar } from "@/lib/acesso"
 import { notFound, serverError } from "@/lib/http"
 import { getCicloById, updateCicloValorTotalService } from "@/services/ciclo/ciclo.service"
 import { NextRequest, NextResponse } from "next/server"
@@ -12,10 +13,13 @@ function zodErrorToMessage(err: ZodError) {
     .join(" | ");
 }
 
-export async function GET(_: NextRequest, context: { params: Promise<{ id: string}>} ) {
+export async function GET(req: NextRequest, context: { params: Promise<{ id: string}>} ) {
     const cicloId = (await context.params).id
 
     try {
+        const erro = await barrar(req, { ciclo: cicloId })
+        if (erro) return erro
+
         const ciclo = await getCicloById(cicloId)
         if (!ciclo) {
             return notFound()
@@ -35,6 +39,9 @@ export async function GET(_: NextRequest, context: { params: Promise<{ id: strin
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string}>} ) {
   try {
     const cicloId = (await context.params).id
+
+    const erro = await barrar(req, { ciclo: cicloId })
+    if (erro) return erro
 
     // 2) parse/validação do body com Zod
     const body = await req.json();

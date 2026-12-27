@@ -117,8 +117,6 @@ export async function editRegistroGastoService(
 
   const { name, valorCents, data, semanaId, permission, gastoId } = params;
 
-  console.log({dddddd: gastoId})
-
   const semana = await prisma.semana.findUnique({
     where: { id: semanaId },
     include: { ciclo: true },
@@ -181,8 +179,7 @@ export async function editRegistroGastoService(
       gastoId
     },
   });
-  console.log({eeeeee: updated})
-  
+
   // if (name !== "Aleatório") {
   //     await syncAleatorio(semana.cicloId);
   //   }

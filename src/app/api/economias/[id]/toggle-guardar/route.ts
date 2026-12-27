@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { barrar } from "@/lib/acesso";
 import { toggleGuardarEconomiaService } from "@/services/economia/economia.service";
 import { badRequest, notFound, serverError } from "@/lib/http";
 
 export async function PATCH(
-  _: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
@@ -13,6 +14,9 @@ export async function PATCH(
   }
 
   try {
+    const erro = await barrar(req, { economia: id });
+    if (erro) return erro;
+
     const economia = await toggleGuardarEconomiaService(id);
 
     if (!economia) {

@@ -1,4 +1,5 @@
 import { editGastoSchema } from "@/dtos/gasto.schema";
+import { barrar } from "@/lib/acesso"
 import { notFound } from "@/lib/http"
 import { deleteGastoService, editGastoService } from "@/services/gasto/gasto.service"
 import { NextRequest, NextResponse } from "next/server"
@@ -16,6 +17,9 @@ function zodErrorToMessage(err: ZodError) {
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string}>} ) {
   try {
     const gastoId = (await context.params).id
+
+    const erro = await barrar(req, { gasto: gastoId })
+    if (erro) return erro
 
     // 2) parse/validação do body com Zod
     const body = await req.json();
@@ -45,6 +49,9 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string}>}) {
   const gastoId = (await context.params).id
+
+  const erro = await barrar(req, { gasto: gastoId })
+  if (erro) return erro
 
   const gasto = await deleteGastoService(gastoId)
 

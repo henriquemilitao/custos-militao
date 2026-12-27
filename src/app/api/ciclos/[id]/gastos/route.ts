@@ -1,14 +1,18 @@
 // app/api/ciclos/[id]/gastos/route.ts
 import { NextResponse } from "next/server";
+import { barrar } from "@/lib/acesso";
 import { getGastosByCicloId } from "@/services/gasto/gasto.service";
 
-export async function GET(_: Request, context: { params: Promise<{ id: string }> } ) {
+export async function GET(req: Request, context: { params: Promise<{ id: string }> } ) {
   try {
     const cicloId = (await context.params).id
 
     if (!cicloId) {
       return NextResponse.json({ error: "cicloId is required" }, { status: 400 });
     }
+
+    const erro = await barrar(req, { ciclo: cicloId });
+    if (erro) return erro;
 
     const gastos = await getGastosByCicloId(cicloId);
 
